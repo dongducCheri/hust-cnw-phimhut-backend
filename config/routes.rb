@@ -15,14 +15,18 @@ Rails.application.routes.draw do
     
     #Movies & comments 
       resources :movies, only: [:index, :show] do 
-        resources :comments, only: [:index, :create, :destroy], shallow: true 
+        post "purchase", to: "purchases#create"
+        resources :comments, only: [:index, :create]
       end
+      resources :comments, only: [:destroy]
     
     #WatchLists 
       resources :watchlists, only: [:index, :create]
 
     get "episodes/:id/hls/master.m3u8", to: "hls#master"
     get "episodes/:id/hls/:quality/index.m3u8", to: "hls#variant"
+
+    post "wallet/deposit", to: "wallets#deposit"
     end
   end
 end

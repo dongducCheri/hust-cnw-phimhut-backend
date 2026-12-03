@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_024633) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_26_030814) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -97,6 +97,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_024633) do
     t.index ["movie_id"], name: "index_movie_genres_on_movie_id"
   end
 
+  create_table "movie_purchases", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "movie_id", null: false
+    t.integer "price", default: 800, null: false
+    t.datetime "purchased_at", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["movie_id"], name: "index_movie_purchases_on_movie_id"
+    t.index ["user_id"], name: "index_movie_purchases_on_user_id"
+  end
+
   create_table "movies", force: :cascade do |t|
     t.integer "tmdb_id"
     t.string "title", null: false
@@ -161,6 +173,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_024633) do
   add_foreign_key "movie_credits", "people"
   add_foreign_key "movie_genres", "genres"
   add_foreign_key "movie_genres", "movies"
+  add_foreign_key "movie_purchases", "movies"
+  add_foreign_key "movie_purchases", "users"
   add_foreign_key "watchlists", "movies"
   add_foreign_key "watchlists", "users"
 end
