@@ -54,7 +54,7 @@ end
 
 
 
-gem "pagy", "~> 9.4"
+gem "pagy", "~> 43.8"
 
 gem "alba", "~> 4.0"
 
