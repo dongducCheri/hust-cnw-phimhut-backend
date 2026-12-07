@@ -67,4 +67,4 @@ gem "dotenv-rails", groups: [:development, :test]
 gem "aws-sdk-s3", require: false
 
 gem "sidekiq", "~> 7.3"
-gem "redis", "~> 5.2"
+gem "redis", "~> 6.1"
