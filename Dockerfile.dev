@@ -1,0 +1,29 @@
+# Dockerfile.dev
+FROM ruby:3.4.10-slim
+
+# 1. Cài đặt các gói hệ thống cần thiết:
+# - build-essential, libpq-dev, libyaml-dev: để biên dịch các gem (như pg)
+# - ffmpeg: công cụ cắt/chuyển đổi video HLS (bao gồm cả ffprobe)
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+    build-essential \
+    git \
+    curl \
+    libpq-dev \
+    libyaml-dev \
+    libvips \
+    ffmpeg && \
+    rm -rf /var/lib/apt/lists/*
+
+# 2. Thư mục làm việc bên trong container
+WORKDIR /rails
+
+# 3. Copy Gemfile và cài đặt gem trước (tận dụng cache của Docker)
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
+# 4. Copy toàn bộ mã nguồn vào container
+COPY . .
+
+# Lệnh mặc định (có thể bị ghi đè trong docker-compose.yml)
+CMD ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
