@@ -27,6 +27,23 @@ Rails.application.routes.draw do
     get "episodes/:id/hls/:quality/index.m3u8", to: "hls#variant"
 
     post "wallet/deposit", to: "wallets#deposit"
+
+    # Admin: import phim từ TMDb + upload .mp4 lên R2
+      namespace :admin do
+        get "tmdb_movies/:tmdb_id", to: "tmdb_movies#show", as: :tmdb_movie
+        resources :movies, only: [:index, :show] do
+          post :import, on: :collection
+        end
+        resources :episodes, only: [:show]
+
+        post   "episodes/:episode_id/upload",          to: "uploads#create"
+        put    "episodes/:episode_id/upload/part",     to: "uploads#part"
+        post   "episodes/:episode_id/upload/complete", to: "uploads#complete"
+        delete "episodes/:episode_id/upload",          to: "uploads#destroy"
+      end
     end
   end
+
+  # Giao diện admin (single page, gọi API /api/v1/admin/*)
+  get "admin", to: "admin_pages#index"
 end
