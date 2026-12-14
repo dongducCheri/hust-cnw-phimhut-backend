@@ -25,6 +25,7 @@ Rails.application.routes.draw do
 
     get "episodes/:id/hls/master.m3u8", to: "hls#master"
     get "episodes/:id/hls/:quality/index.m3u8", to: "hls#variant"
+    get "episodes/:id/hls/:quality/segments/:segment", to: "hls#segment", constraints: { segment: /[^\/]+/ }, as: :episode_hls_segment
 
     post "wallet/deposit", to: "wallets#deposit"
 

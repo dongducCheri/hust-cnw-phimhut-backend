@@ -11,4 +11,18 @@ class User < ApplicationRecord
   has_many :watchlist_movies, through: :watchlists, source: :movie
   has_many :comments, dependent: :destroy
   has_many :movie_purchases, dependent: :destroy
+
+  def vip_for?(movie)
+    active_vip_purchase_for(movie).present?
+  end
+
+  def active_vip_purchase_for(movie)
+    return nil unless movie
+
+    movie_purchases
+      .where(movie_id: movie.id)
+      .where("expires_at > ?", Time.current)
+      .order(expires_at: :desc)
+      .first
+  end
 end
