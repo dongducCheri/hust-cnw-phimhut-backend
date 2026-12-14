@@ -1,0 +1,19 @@
+# Worker FFmpeg (Sidekiq) chạy trên máy cá nhân, nối tới DB/Redis/R2 production.
+# Host free (Render) quá yếu để transcode video nên tách worker ra đây.
+#
+#   copy .env.production.example .env.production   (rồi điền giá trị thật)
+#   docker compose -f docker-compose.worker.yml up --build        # bật worker
+#   docker compose -f docker-compose.worker.yml run --rm worker bin/rails db:seed   # seed dữ liệu 1 lần
+#
+# Chỉ bật worker khi cần transcode: Sidekiq poll Redis liên tục, chạy 24/7 sẽ vượt
+# hạn mức lệnh miễn phí của Upstash. Job đẩy vào lúc worker tắt vẫn nằm chờ trong Redis.
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bundle exec sidekiq -C config/sidekiq.yml
+    env_file:
+      - .env.production
+    environment:
+      RAILS_ENV: production

@@ -11,6 +11,6 @@ development:
 test:
   <<: *default
 
+# Production dùng :memory_store (config/environments/production.rb), không cần DB "cache" riêng.
 production:
-  database: cache
   <<: *default
