@@ -7,6 +7,7 @@ class Episode < ApplicationRecord
   validates :title, presence: true
 
   has_one_attached :video
+  has_many :subtitles, dependent: :destroy
 
   def object_key
     video.blob&.key

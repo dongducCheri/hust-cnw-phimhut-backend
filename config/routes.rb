@@ -27,6 +27,12 @@ Rails.application.routes.draw do
     get "episodes/:id/hls/:quality/index.m3u8", to: "hls#variant"
     get "episodes/:id/hls/:quality/segments/:segment", to: "hls#segment", constraints: { segment: /[^\/]+/ }, as: :episode_hls_segment
 
+    # Phụ đề do người dùng đóng góp (WebVTT)
+    resources :episodes, only: [] do
+      resources :subtitles, only: [:index, :create]
+    end
+    resources :subtitles, only: [:show, :destroy]
+
     post "wallet/deposit", to: "wallets#deposit"
 
     # Admin: import phim từ TMDb + upload .mp4 lên R2
