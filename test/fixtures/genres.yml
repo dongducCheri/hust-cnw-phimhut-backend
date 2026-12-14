@@ -1,11 +1,1 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
-one:
-  tmdb_genre_id: 1
-  name: MyString
-  slug: MyString
-
-two:
-  tmdb_genre_id: 1
-  name: MyString
-  slug: MyString
+# Không dùng fixture: các test tự tạo dữ liệu trong setup (fixture rỗng của scaffold vi phạm NOT NULL/unique)
