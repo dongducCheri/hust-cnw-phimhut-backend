@@ -7,12 +7,14 @@ services:
     plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
-    # bin/docker-entrypoint chạy db:prepare (tạo bảng) trước khi start Puma.
-    dockerCommand: ./bin/rails server
+    # Dùng CMD mặc định của Dockerfile (Thruster -> Puma); bin/docker-entrypoint chạy
+    # db:prepare trước khi start. Thruster nghe ở HTTP_PORT (cổng Render), Puma ở 3000.
     healthCheckPath: /up
     envVars:
       - key: SECRET_KEY_BASE
         generateValue: true
+      - key: HTTP_PORT
+        value: "10000"
       - key: RAILS_MAX_THREADS
         value: "3"
       - key: RAILS_LOG_LEVEL
