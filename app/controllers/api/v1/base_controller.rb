@@ -11,7 +11,11 @@ class Api::V1::BaseController < ApplicationController
 
   def authenticate_api_user!
     authenticate_optional_user!
-    render json: { error: 'Unauthorized' }, status: :unauthorized unless @current_user
+    return render json: { error: 'Unauthorized' }, status: :unauthorized unless @current_user
+
+    if @current_user.is_locked?
+      render json: { error: "Tài khoản của bạn đã bị khóa" }, status: :forbidden
+    end
   end
 
   def require_admin!

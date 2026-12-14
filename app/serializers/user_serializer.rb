@@ -1,5 +1,5 @@
 class UserSerializer < BaseSerializer
-  attributes :id, :email, :name, :role, :balance
+  attributes :id, :email, :name, :role, :balance, :is_locked
   attribute :active_vip_movies do |user|
     purchases = user.movie_purchases.where("expires_at > ?", Time.current).order(purchased_at: :desc).includes(:movie)
     purchases.map do |p|
