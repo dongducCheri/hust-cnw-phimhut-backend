@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_030814) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -138,6 +138,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_030814) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "subtitles", force: :cascade do |t|
+    t.bigint "episode_id", null: false
+    t.bigint "user_id", null: false
+    t.string "language", null: false
+    t.string "label", null: false
+    t.text "content", null: false
+    t.integer "cue_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["episode_id", "user_id", "language"], name: "index_subtitles_on_episode_id_and_user_id_and_language", unique: true
+    t.index ["episode_id"], name: "index_subtitles_on_episode_id"
+    t.index ["user_id"], name: "index_subtitles_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", null: false
     t.string "password_digest", null: false
@@ -175,6 +189,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_030814) do
   add_foreign_key "movie_genres", "movies"
   add_foreign_key "movie_purchases", "movies"
   add_foreign_key "movie_purchases", "users"
+  add_foreign_key "subtitles", "episodes"
+  add_foreign_key "subtitles", "users"
   add_foreign_key "watchlists", "movies"
   add_foreign_key "watchlists", "users"
 end

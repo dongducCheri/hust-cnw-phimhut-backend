@@ -11,6 +11,7 @@ class User < ApplicationRecord
   has_many :watchlist_movies, through: :watchlists, source: :movie
   has_many :comments, dependent: :destroy
   has_many :movie_purchases, dependent: :destroy
+  has_many :subtitles, dependent: :destroy
 
   def vip_for?(movie)
     active_vip_purchase_for(movie).present?
