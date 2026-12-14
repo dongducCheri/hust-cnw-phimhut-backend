@@ -7,3 +7,6 @@ db/schema.rb linguist-generated
 vendor/* linguist-vendored
 config/credentials/*.yml.enc diff=rails_credentials
 config/credentials.yml.enc diff=rails_credentials
+
+# Script trong bin/ chạy bên trong Docker (Linux): luôn giữ LF kể cả khi checkout trên Windows.
+bin/* text eol=lf

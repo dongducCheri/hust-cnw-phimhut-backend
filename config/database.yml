@@ -15,21 +15,11 @@ test:
   <<: *default
   database: phimhut_backend_test
 
+# Production (Render + Neon): một database duy nhất, đọc từ DATABASE_URL.
+# Cache/Cable không dùng Solid* (cần DB riêng) và job chạy bằng Sidekiq (Redis),
+# nên không cần các database cache/queue/cable như template mặc định của Rails 8.
 production:
-  primary: &primary_production
-    <<: *default
-    database: phimhut_backend_production
-    username: phimhut_backend
-    password: <%= ENV["PHIMHUT_BACKEND_DATABASE_PASSWORD"] %>
-  cache:
-    <<: *primary_production
-    database: phimhut_backend_production_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *primary_production
-    database: phimhut_backend_production_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *primary_production
-    database: phimhut_backend_production_cable
-    migrations_paths: db/cable_migrate
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  url: <%= ENV["DATABASE_URL"] %>

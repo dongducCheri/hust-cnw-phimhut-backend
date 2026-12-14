@@ -1,0 +1,35 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> chọn repo này.
+# Các biến sync: false sẽ được Render hỏi khi tạo (dán giá trị từ Neon / Upstash / R2 / TMDB).
+services:
+  - type: web
+    name: phimhut-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    # bin/docker-entrypoint chạy db:prepare (tạo bảng) trước khi start Puma.
+    dockerCommand: ./bin/rails server
+    healthCheckPath: /up
+    envVars:
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: RAILS_MAX_THREADS
+        value: "3"
+      - key: RAILS_LOG_LEVEL
+        value: info
+      - key: DATABASE_URL          # Neon connection string (Direct, không chọn "Pooled")
+        sync: false
+      - key: REDIS_URL             # Upstash: rediss://default:<password>@<host>.upstash.io:6379
+        sync: false
+      - key: CORS_ORIGINS          # vd: https://phimhut.pages.dev
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_ENDPOINT
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: TMDB_READ_ACCESS_TOKEN
+        sync: false
