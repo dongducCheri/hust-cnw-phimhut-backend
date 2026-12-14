@@ -4,7 +4,11 @@ class Api::V1::SessionsController < Api::V1::BaseController
   def create
     user = User.find_by(email: params[:email])
     if user&.authenticate(params[:password])
-      render json: { 
+      if user.is_locked?
+        return render json: { error: "Tài khoản của bạn đã bị khóa" }, status: :forbidden
+      end
+
+      render json: {
         api_token: user.api_token,
         user: UserSerializer.new(user).serializable_hash
       }, status: :ok

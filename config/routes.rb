@@ -36,6 +36,9 @@ Rails.application.routes.draw do
           post :import, on: :collection
         end
         resources :episodes, only: [:show]
+        resources :users, only: [:index, :show, :create, :update, :destroy] do
+          patch :toggle_ban, on: :member
+        end
 
         post   "episodes/:episode_id/upload",          to: "uploads#create"
         put    "episodes/:episode_id/upload/part",     to: "uploads#part"
