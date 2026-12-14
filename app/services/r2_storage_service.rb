@@ -60,6 +60,47 @@ class R2StorageService
     # .body.read trả về ASCOO-8BIT (Binary), tránh CompatibilityError khi xử lý chuỗi, chuẩn file .m3u8 sử dụng bảng mã UTF-8
   end
 
+  # ---- Multipart upload (dùng cho trang admin upload .mp4 lớn) ----
+  # R2 yêu cầu mọi part (trừ part cuối) có cùng kích thước và >= 5 MiB.
+
+  def create_multipart_upload(key, content_type: "video/mp4")
+    @client.create_multipart_upload(bucket: @bucket_name, key: key, content_type: content_type).upload_id
+  end
+
+  # Trả về ETag của part (giữ nguyên dấu ngoặc kép) để dùng khi complete.
+  def upload_part(key, upload_id, part_number, body)
+    @client.upload_part(
+      bucket: @bucket_name,
+      key: key,
+      upload_id: upload_id,
+      part_number: part_number,
+      body: body
+    ).etag
+  end
+
+  # parts: [{ part_number: 1, etag: "\"abc\"" }, ...]
+  def complete_multipart_upload(key, upload_id, parts)
+    @client.complete_multipart_upload(
+      bucket: @bucket_name,
+      key: key,
+      upload_id: upload_id,
+      multipart_upload: {
+        parts: parts.map { |p| { part_number: p[:part_number], etag: p[:etag] } }
+      }
+    )
+  end
+
+  def abort_multipart_upload(key, upload_id)
+    @client.abort_multipart_upload(bucket: @bucket_name, key: key, upload_id: upload_id)
+  end
+
+  # Trả về kích thước (bytes) của object, nil nếu không tồn tại.
+  def object_size(key)
+    @client.head_object(bucket: @bucket_name, key: key).content_length
+  rescue Aws::S3::Errors::NotFound, Aws::S3::Errors::NoSuchKey
+    nil
+  end
+
   def presigned_get_url(key, expires_in: DEFAULT_EXPIRES_IN)
     # key: đường dẫn file muốn tạo link trên R2
     # presigned_url: hàm có sẵn của Aws sdk, truyền vào 4 tham số như dưới, :get_object là hành động được cấp phép, đường link chỉ để xem (GET)

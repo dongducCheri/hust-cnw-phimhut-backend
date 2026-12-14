@@ -964,6 +964,7 @@ movies_data = [
 
 movies_data.each do |data|
   genre_names = data.delete(:genre_names)
+  data.delete(:video_url)
   movie = Movie.find_or_initialize_by(tmdb_id: data[:tmdb_id])
   movie.update!(data.merge(is_published: true))
 
@@ -1020,13 +1021,6 @@ end
 puts "5. Seeding episodes for series movies..."
 
 series_movies = Movie.where(movie_type: :series)
-sample_videos = [
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
-]
 
 series_movies.each do |series|
   (1..6).each do |ep_num|
@@ -1037,7 +1031,6 @@ series_movies.each do |series|
     ) do |ep|
       ep.title = "Tập #{ep_num}: Diễn biến kịch tính"
       ep.duration = 45 + ep_num * 3
-      ep.video_url = sample_videos[(ep_num - 1) % sample_videos.length]
     end
   end
 end

@@ -1,0 +1,30 @@
+services:
+  # 1. Hàng đợi Redis
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # 2. Sidekiq Worker cắt video
+  sidekiq:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bundle exec sidekiq -C config/sidekiq.yml
+    env_file:
+      - .env
+    environment:
+      RAILS_ENV: development
+      # Trỏ tới service "redis" trong cùng mạng Docker (không dùng 127.0.0.1)
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_HOST: host.docker.internal
+      POSTGRES_PORT: 5433
+    volumes:
+      - .:/rails
+    depends_on:
+      - redis
+
+volumes:
+  redis_data:

@@ -12,6 +12,11 @@ class Episode < ApplicationRecord
     video.blob&.key
   end
 
+  # Key của file .mp4 gốc trên R2 (cùng quy ước với HlsVideoService)
+  def raw_key
+    "episodes/#{id}/raw/source.mp4"
+  end
+
   # trả về link HTTPS đầy đủ 
   def stream_url
     return nil if object_key.blank?
