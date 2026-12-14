@@ -26,8 +26,8 @@ Rails.application.configure do
   # Change to :null_store to avoid any caching.
   config.cache_store = :memory_store
 
-  # Local disk while R2 credentials are not configured. Production stays on Cloudflare R2.
-  config.active_storage.service = :local
+  # Use Cloudflare R2 when R2 credentials are configured, otherwise fall back to local disk.
+  config.active_storage.service = ENV["R2_BUCKET_NAME"].present? ? :cloudflare_r2 : :local
 
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
