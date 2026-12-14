@@ -68,3 +68,5 @@ gem "aws-sdk-s3", require: false
 
 gem "sidekiq", "~> 7.3"
 gem "redis", "~> 5.2"
+# Sidekiq 7.3 chưa tương thích connection_pool 3.x (TimedStack#pop đổi chữ ký -> scheduler crash)
+gem "connection_pool", "~> 2.5"
