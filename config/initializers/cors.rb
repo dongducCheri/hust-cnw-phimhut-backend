@@ -7,7 +7,14 @@
 
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
-    origins "http://localhost:5173"
+    allowed_origins = ENV.fetch("CORS_ORIGINS", "")
+                         .split(",")
+                         .map(&:strip)
+                         .reject(&:empty?)
+    allowed_origins << ENV["FRONTEND_URL"].strip if ENV["FRONTEND_URL"].present?
+    allowed_origins << "http://localhost:5173" if allowed_origins.empty?
+
+    origins(*allowed_origins.uniq)
 
     resource "*",
       headers: :any,
