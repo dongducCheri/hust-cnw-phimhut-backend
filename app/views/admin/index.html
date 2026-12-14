@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhimHut Admin</title>
+  <style>
+    :root {
+      --bg: #0f1115; --panel: #181b22; --panel2: #1f232c; --border: #2a2f3a;
+      --text: #e8eaf0; --muted: #8b92a3; --accent: #e50914; --accent-h: #ff2a35;
+      --ok: #2fb875; --warn: #e5a50a; --err: #ff5d5d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px; border-bottom: 1px solid var(--border); background: var(--panel); }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: .3px; }
+    header h1 span { color: var(--accent); }
+    .user { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+    main { max-width: 1080px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+    .card h2 { margin: 0 0 14px; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+    .step { background: var(--accent); color: #fff; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+    label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    input[type=text], input[type=email], input[type=password], input[type=number], select {
+      width: 100%; padding: 9px 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .row { display: flex; gap: 10px; align-items: flex-end; }
+    .row > .grow { flex: 1; }
+    button { cursor: pointer; border: 0; border-radius: 6px; padding: 9px 16px; font: inherit; font-weight: 600; color: #fff; background: var(--accent); }
+    button:hover:not(:disabled) { background: var(--accent-h); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    button.ghost:hover:not(:disabled) { background: var(--panel2); }
+    .msg { margin-top: 12px; padding: 9px 12px; border-radius: 6px; font-size: 13px; display: none; }
+    .msg.show { display: block; }
+    .msg.err { background: rgba(255,93,93,.12); color: var(--err); border: 1px solid rgba(255,93,93,.3); }
+    .msg.ok { background: rgba(47,184,117,.12); color: var(--ok); border: 1px solid rgba(47,184,117,.3); }
+    .msg.warn { background: rgba(229,165,10,.12); color: var(--warn); border: 1px solid rgba(229,165,10,.3); }
+    .movie { display: flex; gap: 16px; margin-top: 16px; }
+    .movie img { width: 110px; height: 165px; object-fit: cover; border-radius: 6px; background: var(--panel2); flex-shrink: 0; }
+    .movie h3 { margin: 0 0 2px; font-size: 17px; }
+    .movie .sub { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .movie p { margin: 0 0 12px; color: #c4c9d6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .chip { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; margin-right: 6px; background: var(--panel2); color: var(--muted); }
+    .chip.ok { background: rgba(47,184,117,.15); color: var(--ok); }
+    .chip.warn { background: rgba(229,165,10,.15); color: var(--warn); }
+    .drop { border: 2px dashed var(--border); border-radius: 10px; padding: 28px; text-align: center; color: var(--muted); cursor: pointer; transition: .15s; }
+    .drop:hover, .drop.over { border-color: var(--accent); color: var(--text); background: rgba(229,9,20,.05); }
+    .drop strong { color: var(--text); }
+    .file-info { margin-top: 10px; color: var(--muted); font-size: 13px; }
+    .check { display: flex; align-items: center; gap: 8px; margin: 14px 0; color: var(--text); font-size: 13px; }
+    .check input { width: auto; }
+    .progress { height: 10px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin-top: 14px; }
+    .progress > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-h)); transition: width .15s; }
+    .stats { display: flex; justify-content: space-between; margin-top: 6px; color: var(--muted); font-size: 12px; }
+    .recent { list-style: none; padding: 0; margin: 0; }
+    .recent li { display: flex; gap: 10px; padding: 8px; border-radius: 6px; cursor: pointer; align-items: center; }
+    .recent li:hover { background: var(--panel2); }
+    .recent img { width: 36px; height: 54px; object-fit: cover; border-radius: 4px; background: var(--panel2); }
+    .recent .t { font-size: 13px; font-weight: 600; }
+    .recent .s { font-size: 11px; color: var(--muted); }
+    .hidden { display: none !important; }
+    #login { max-width: 380px; margin: 80px auto; padding: 0 20px; }
+    #login .card h2 { font-size: 18px; }
+    #login .field { margin-bottom: 12px; }
+    code { background: var(--panel2); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<!-- ============ ĐĂNG NHẬP ============ -->
+<section id="login" class="hidden">
+  <div class="card">
+    <h2>PhimHut <span style="color:var(--accent)">Admin</span></h2>
+    <form id="login-form">
+      <div class="field"><label for="email">Email</label><input type="email" id="email" required autocomplete="username"></div>
+      <div class="field"><label for="password">Mật khẩu</label><input type="password" id="password" required autocomplete="current-password"></div>
+      <button type="submit" style="width:100%" id="login-btn">Đăng nhập</button>
+      <div class="msg err" id="login-msg"></div>
+    </form>
+  </div>
+</section>
+
+<!-- ============ ỨNG DỤNG ============ -->
+<div id="app" class="hidden">
+  <header>
+    <h1>PhimHut <span>Admin</span></h1>
+    <div class="user"><span id="user-name"></span><button class="ghost" id="logout-btn">Đăng xuất</button></div>
+  </header>
+
+  <main>
+    <div>
+      <!-- Bước 1 -->
+      <div class="card">
+        <h2><span class="step">1</span> Nhập ID phim từ TMDb</h2>
+        <form id="tmdb-form" class="row">
+          <div class="grow">
+            <label for="tmdb-id">TMDb ID (vd: 603 cho The Matrix)</label>
+            <input type="text" id="tmdb-id" inputmode="numeric" placeholder="603" autocomplete="off">
+          </div>
+          <button type="submit" id="tmdb-btn">Tìm phim</button>
+        </form>
+        <div class="msg" id="tmdb-msg"></div>
+        <div class="movie hidden" id="preview">
+          <img id="pv-poster" alt="">
+          <div>
+            <h3 id="pv-title"></h3>
+            <div class="sub" id="pv-sub"></div>
+            <p id="pv-overview"></p>
+            <div id="pv-actions"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bước 2 -->
+      <div class="card hidden" id="upload-card">
+        <h2><span class="step">2</span> Upload file .mp4 lên Cloudflare R2</h2>
+        <div id="selected-movie" style="margin-bottom:14px"></div>
+
+        <div id="episode-wrap" class="hidden" style="margin-bottom:14px">
+          <label for="episode-select">Tập phim</label>
+          <select id="episode-select"></select>
+        </div>
+
+        <div class="drop" id="drop">
+          <div>Kéo thả file <strong>.mp4</strong> vào đây hoặc <strong>bấm để chọn</strong></div>
+          <input type="file" id="file" accept=".mp4,video/mp4" class="hidden">
+        </div>
+        <div class="file-info" id="file-info"></div>
+
+        <label class="check"><input type="checkbox" id="transcode" checked> Tự động chuyển sang HLS (360p/720p/...) sau khi upload xong</label>
+
+        <div class="row">
+          <button id="upload-btn" disabled>Bắt đầu upload</button>
+          <button class="ghost hidden" id="cancel-btn">Huỷ</button>
+          <button class="ghost hidden" id="refresh-btn">Kiểm tra trạng thái video</button>
+        </div>
+
+        <div class="progress hidden" id="progress"><div id="bar"></div></div>
+        <div class="stats hidden" id="stats"><span id="st-left"></span><span id="st-right"></span></div>
+        <div class="msg" id="upload-msg"></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>Phim gần đây</h2>
+        <ul class="recent" id="recent"></ul>
+        <div class="file-info" id="recent-empty">Chưa có phim nào.</div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = '/api/v1';
+  var TOKEN_KEY = 'phimhut_admin_token';
+  var token = sessionStorage.getItem(TOKEN_KEY);
+  var state = { movie: null, file: null, uploading: false, cancelled: false, currentXhr: null, uploadCtx: null };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- helpers ----------
+  function show(el, on) { el.classList.toggle('hidden', !on); }
+  function setMsg(el, type, text) {
+    el.className = 'msg' + (text ? ' show ' + type : '');
+    el.textContent = text || '';
+  }
+  function fmtBytes(n) {
+    var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return n.toFixed(i ? 1 : 0) + ' ' + u[i];
+  }
+  function fmtTime(s) {
+    if (!isFinite(s) || s < 0) return '--';
+    s = Math.round(s);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return (h ? h + 'h ' : '') + (m || h ? m + 'm ' : '') + r + 's';
+  }
+  function el(tag, props, children) {
+    var e = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = props[k];
+      else if (k === 'class') e.className = props[k];
+      else e.setAttribute(k, props[k]);
+    });
+    (children || []).forEach(function (c) { e.appendChild(c); });
+    return e;
+  }
+
+  function api(method, path, body) {
+    var opts = { method: method, headers: { 'Authorization': 'Bearer ' + token } };
+    if (body !== undefined) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(API + path, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.status === 401) { logout(); throw new Error('Phiên đăng nhập đã hết hạn'); }
+        if (!res.ok) throw new Error(data.error || ('Lỗi ' + res.status));
+        return data;
+      });
+    });
+  }
+
+  // ---------- đăng nhập ----------
+  function showLogin() { show($('app'), false); show($('login'), true); }
+  function showApp(user) {
+    $('user-name').textContent = user.name + ' (' + user.email + ')';
+    show($('login'), false); show($('app'), true);
+    loadRecent();
+  }
+  function logout() {
+    token = null; sessionStorage.removeItem(TOKEN_KEY); showLogin();
+  }
+
+  $('login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    setMsg($('login-msg'), 'err', '');
+    $('login-btn').disabled = true;
+    fetch(API + '/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('email').value, password: $('password').value })
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        if (!res.ok) throw new Error(data.error || 'Đăng nhập thất bại');
+        if (!data.user || data.user.role !== 'admin') throw new Error('Tài khoản này không có quyền admin');
+        token = data.api_token; sessionStorage.setItem(TOKEN_KEY, token);
+        showApp(data.user);
+      });
+    }).catch(function (err) {
+      setMsg($('login-msg'), 'err', err.message);
+    }).then(function () { $('login-btn').disabled = false; });
+  });
+  $('logout-btn').addEventListener('click', function () {
+    if (state.uploading && !confirm('Đang upload, bạn có chắc muốn thoát?')) return;
+    cancelUpload(); logout();
+  });
+
+  // ---------- bước 1: TMDb ----------
+  $('tmdb-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = $('tmdb-id').value.trim();
+    if (!/^\d+$/.test(id)) { setMsg($('tmdb-msg'), 'err', 'TMDb ID phải là số'); return; }
+    setMsg($('tmdb-msg'), '', '');
+    show($('preview'), false);
+    $('tmdb-btn').disabled = true; $('tmdb-btn').textContent = 'Đang tìm...';
+    api('GET', '/admin/tmdb_movies/' + id).then(renderPreview).catch(function (err) {
+      setMsg($('tmdb-msg'), 'err', err.message);
+    }).then(function () { $('tmdb-btn').disabled = false; $('tmdb-btn').textContent = 'Tìm phim'; });
+  });
+
+  function renderPreview(m) {
+    $('pv-poster').src = m.poster_url || '';
+    $('pv-title').textContent = m.title;
+    var bits = [];
+    if (m.original_title && m.original_title !== m.title) bits.push(m.original_title);
+    if (m.release_date) bits.push(m.release_date.slice(0, 4));
+    if (m.runtime) bits.push(m.runtime + ' phút');
+    if (m.genres && m.genres.length) bits.push(m.genres.join(', '));
+    $('pv-sub').textContent = bits.join(' • ') + '  (TMDb #' + m.tmdb_id + ')';
+    $('pv-overview').textContent = m.overview || 'Chưa có mô tả.';
+
+    var box = $('pv-actions'); box.textContent = '';
+    if (m.imported_movie_id) {
+      box.appendChild(el('span', { 'class': 'chip ok', text: 'Đã có trong hệ thống' }));
+      var useBtn = el('button', { text: 'Chọn phim này để upload' });
+      useBtn.addEventListener('click', function () {
+        api('GET', '/admin/movies/' + m.imported_movie_id).then(selectMovie).catch(function (err) {
+          setMsg($('tmdb-msg'), 'err', err.message);
+        });
+      });
+      box.appendChild(useBtn);
+    } else {
+      var impBtn = el('button', { text: 'Import phim vào hệ thống' });
+      impBtn.addEventListener('click', function () {
+        impBtn.disabled = true; impBtn.textContent = 'Đang import...';
+        api('POST', '/admin/movies/import', { tmdb_id: m.tmdb_id }).then(function (movie) {
+          setMsg($('tmdb-msg'), 'ok', 'Đã import "' + movie.title + '"');
+          renderPreview(Object.assign({}, m, { imported_movie_id: movie.id }));
+          selectMovie(movie); loadRecent();
+        }).catch(function (err) {
+          setMsg($('tmdb-msg'), 'err', err.message);
+          impBtn.disabled = false; impBtn.textContent = 'Import phim vào hệ thống';
+        });
+      });
+      box.appendChild(impBtn);
+    }
+    show($('preview'), true);
+  }
+
+  // ---------- phim gần đây ----------
+  function loadRecent() {
+    api('GET', '/admin/movies').then(function (res) {
+      var ul = $('recent'); ul.textContent = '';
+      show($('recent-empty'), res.data.length === 0);
+      res.data.forEach(function (m) {
+        var hasVideo = m.episodes.some(function (e) { return e.has_video; });
+        var li = el('li', {}, [
+          el('img', { src: m.poster_url || '', alt: '' }),
+          el('div', {}, [
+            el('div', { 'class': 't', text: m.title }),
+            el('div', { 'class': 's', text: (m.release_year || '') + (hasVideo ? ' • có video' : ' • chưa có video') })
+          ])
+        ]);
+        li.addEventListener('click', function () { selectMovie(m); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        ul.appendChild(li);
+      });
+    }).catch(function () { /* bỏ qua */ });
+  }
+
+  // ---------- bước 2: chọn phim / tập / file ----------
+  function selectMovie(movie) {
+    state.movie = movie;
+    var box = $('selected-movie'); box.textContent = '';
+    box.appendChild(el('strong', { text: movie.title }));
+    box.appendChild(document.createTextNode('  '));
+    box.appendChild(el('span', { 'class': 'chip', text: 'Movie #' + movie.id }));
+
+    var sel = $('episode-select'); sel.textContent = '';
+    movie.episodes.forEach(function (ep) {
+      var label = 'S' + ep.season_number + 'E' + ep.episode_number + ' - ' + ep.title + (ep.has_video ? '  ✓ đã có video' : '');
+      sel.appendChild(el('option', { value: ep.id, text: label }));
+    });
+    show($('episode-wrap'), movie.episodes.length > 1);
+    show($('upload-card'), true);
+    setMsg($('upload-msg'), '', '');
+    resetProgress();
+    updateUploadBtn();
+    if (movie.episodes.length === 0) setMsg($('upload-msg'), 'warn', 'Phim chưa có tập nào để upload.');
+  }
+
+  function currentEpisode() {
+    if (!state.movie) return null;
+    var id = parseInt($('episode-select').value, 10);
+    return state.movie.episodes.filter(function (e) { return e.id === id; })[0] || null;
+  }
+
+  var drop = $('drop'), fileInput = $('file');
+  drop.addEventListener('click', function () { if (!state.uploading) fileInput.click(); });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) { if (!state.uploading) setFile(e.dataTransfer.files[0]); });
+  fileInput.addEventListener('change', function () { setFile(fileInput.files[0]); });
+
+  function setFile(f) {
+    if (!f) return;
+    if (!/\.mp4$/i.test(f.name)) { setMsg($('upload-msg'), 'err', 'Chỉ chấp nhận file .mp4'); return; }
+    setMsg($('upload-msg'), '', '');
+    state.file = f;
+    $('file-info').textContent = f.name + ' — ' + fmtBytes(f.size);
+    resetProgress();
+    updateUploadBtn();
+  }
+  function updateUploadBtn() { $('upload-btn').disabled = state.uploading || !state.file || !currentEpisode(); }
+  $('episode-select').addEventListener('change', updateUploadBtn);
+
+  function resetProgress() {
+    $('bar').style.width = '0';
+    show($('progress'), false); show($('stats'), false);
+  }
+
+  // ---------- upload multipart ----------
+  $('upload-btn').addEventListener('click', startUpload);
+  $('cancel-btn').addEventListener('click', function () { cancelUpload(); });
+  $('refresh-btn').addEventListener('click', refreshStatus);
+
+  function setUploading(on) {
+    state.uploading = on;
+    show($('cancel-btn'), on);
+    $('upload-btn').disabled = on || !state.file;
+    $('episode-select').disabled = on; $('transcode').disabled = on;
+  }
+
+  function cancelUpload() {
+    if (!state.uploading) return;
+    state.cancelled = true;
+    if (state.currentXhr) state.currentXhr.abort();
+  }
+
+  function abortRemote(ctx) {
+    if (!ctx) return;
+    api('DELETE', '/admin/episodes/' + ctx.episodeId + '/upload?upload_id=' + encodeURIComponent(ctx.uploadId)).catch(function () {});
+  }
+
+  function putPart(ctx, partNumber, blob, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      state.currentXhr = xhr;
+      xhr.open('PUT', API + '/admin/episodes/' + ctx.episodeId + '/upload/part?upload_id=' +
+        encodeURIComponent(ctx.uploadId) + '&part_number=' + partNumber);
+      xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+      xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+      xhr.upload.onprogress = function (e) { if (e.lengthComputable) onProgress(e.loaded); };
+      xhr.onload = function () {
+        var data = {};
+        try { data = JSON.parse(xhr.responseText); } catch (_) {}
+        if (xhr.status >= 200 && xhr.status < 300 && data.etag) resolve(data.etag);
+        else reject(Object.assign(new Error(data.error || ('Upload part ' + partNumber + ' lỗi ' + xhr.status)), { status: xhr.status }));
+      };
+      xhr.onerror = function () { reject(new Error('Lỗi mạng khi upload part ' + partNumber)); };
+      xhr.onabort = function () { reject(Object.assign(new Error('Đã huỷ'), { aborted: true })); };
+      xhr.send(blob);
+    });
+  }
+
+  function putPartWithRetry(ctx, n, blob, onProgress) {
+    var attempt = 0;
+    function run() {
+      attempt++;
+      return putPart(ctx, n, blob, onProgress).catch(function (err) {
+        if (err.aborted || state.cancelled) throw err;
+        if (err.status === 401 || err.status === 403 || err.status === 422) throw err;
+        if (attempt >= 3) throw err;
+        return new Promise(function (r) { setTimeout(r, 1500 * attempt); }).then(run);
+      });
+    }
+    return run();
+  }
+
+  function startUpload() {
+    var ep = currentEpisode(), file = state.file;
+    if (!ep || !file) return;
+    if (ep.has_video && !confirm('Tập này đã có video. Upload mới sẽ ghi đè file gốc (và HLS nếu bật chuyển đổi). Tiếp tục?')) return;
+
+    state.cancelled = false; state.uploadCtx = null;
+    setUploading(true);
+    setMsg($('upload-msg'), '', '');
+    show($('progress'), true); show($('stats'), true);
+    $('bar').style.width = '0';
+    $('st-left').textContent = 'Đang khởi tạo...'; $('st-right').textContent = '';
+
+    var startedAt = Date.now();
+    var transcode = $('transcode').checked;
+
+    api('POST', '/admin/episodes/' + ep.id + '/upload', { filename: file.name, size: file.size }).then(function (init) {
+      var ctx = { episodeId: ep.id, uploadId: init.upload_id };
+      state.uploadCtx = ctx;
+      var partSize = init.part_size, total = init.total_parts, parts = [], done = 0;
+
+      function render(inFlight) {
+        var sent = done + inFlight;
+        var pct = Math.min(100, sent / file.size * 100);
+        var elapsed = (Date.now() - startedAt) / 1000;
+        var speed = sent / Math.max(elapsed, 0.001);
+        $('bar').style.width = pct.toFixed(1) + '%';
+        $('st-left').textContent = pct.toFixed(1) + '% — ' + fmtBytes(sent) + ' / ' + fmtBytes(file.size);
+        $('st-right').textContent = fmtBytes(speed) + '/s • còn ' + fmtTime((file.size - sent) / speed);
+      }
+
+      function next(n) {
+        if (n > total) return Promise.resolve();
+        if (state.cancelled) return Promise.reject(Object.assign(new Error('Đã huỷ'), { aborted: true }));
+        var blob = file.slice((n - 1) * partSize, Math.min(n * partSize, file.size));
+        return putPartWithRetry(ctx, n, blob, render).then(function (etag) {
+          parts.push({ part_number: n, etag: etag });
+          done += blob.size; render(0);
+          return next(n + 1);
+        });
+      }
+
+      return next(1).then(function () {
+        $('st-left').textContent = 'Đang hoàn tất trên R2...'; $('st-right').textContent = '';
+        return api('POST', '/admin/episodes/' + ep.id + '/upload/complete', {
+          upload_id: ctx.uploadId, parts: parts, transcode: transcode
+        });
+      });
+    }).then(function (res) {
+      state.uploadCtx = null;
+      $('bar').style.width = '100%';
+      $('st-left').textContent = 'Hoàn tất — ' + fmtBytes(res.size || file.size);
+      $('st-right').textContent = '';
+      if (res.transcode_error) setMsg($('upload-msg'), 'warn', res.transcode_error);
+      else if (res.transcode_enqueued) setMsg($('upload-msg'), 'ok', 'Đã upload lên R2 (' + res.key + '). Job chuyển HLS đã được đưa vào hàng đợi; bấm "Kiểm tra trạng thái video" để xem kết quả.');
+      else setMsg($('upload-msg'), 'ok', 'Đã upload lên R2: ' + res.key + '. Chưa chuyển HLS (bạn đã tắt tuỳ chọn).');
+      show($('refresh-btn'), true);
+      loadRecent();
+    }).catch(function (err) {
+      abortRemote(state.uploadCtx); state.uploadCtx = null;
+      $('st-left').textContent = err.aborted ? 'Đã huỷ upload' : 'Upload thất bại';
+      $('st-right').textContent = '';
+      setMsg($('upload-msg'), err.aborted ? 'warn' : 'err', err.message);
+    }).then(function () {
+      state.currentXhr = null; setUploading(false); updateUploadBtn();
+    });
+  }
+
+  function refreshStatus() {
+    var ep = currentEpisode(); if (!ep) return;
+    $('refresh-btn').disabled = true;
+    api('GET', '/admin/episodes/' + ep.id).then(function (e) {
+      if (e.has_video) setMsg($('upload-msg'), 'ok', 'Video đã sẵn sàng (HLS): ' + e.stream_url);
+      else setMsg($('upload-msg'), 'warn', 'Chưa có HLS' + (e.raw_uploaded ? ' (file .mp4 gốc đã nằm trên R2, job chuyển đổi có thể đang chạy)' : '') + '.');
+      ep.has_video = e.has_video; ep.stream_url = e.stream_url;
+      loadRecent();
+    }).catch(function (err) { setMsg($('upload-msg'), 'err', err.message); })
+      .then(function () { $('refresh-btn').disabled = false; });
+  }
+
+  window.addEventListener('beforeunload', function (e) {
+    if (state.uploading) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // ---------- khởi động ----------
+  if (token) {
+    fetch(API + '/me', { headers: { 'Authorization': 'Bearer ' + token } }).then(function (res) {
+      if (!res.ok) throw new Error();
+      return res.json();
+    }).then(function (user) {
+      if (user.role !== 'admin') throw new Error();
+      showApp(user);
+    }).catch(function () { logout(); });
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>
