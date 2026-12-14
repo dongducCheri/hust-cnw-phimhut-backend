@@ -67,4 +67,6 @@ gem "dotenv-rails", groups: [:development, :test]
 gem "aws-sdk-s3", require: false
 
 gem "sidekiq", "~> 7.3"
+# Sidekiq 7.3 không tương thích connection_pool 3.x (TimedStack#pop đổi signature -> scheduler crash)
+gem "connection_pool", "~> 2.5"
 gem "redis", "~> 5.2"
