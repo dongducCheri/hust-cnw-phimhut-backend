@@ -1,0 +1,35 @@
+databases:
+  - name: phimhut-db
+    plan: free
+    databaseName: phimhut_backend_production
+    user: phimhut_backend
+
+services:
+  - type: web
+    name: phimhut-backend
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: phimhut-db
+          property: connectionString
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_LOG_LEVEL
+        value: info
+      - key: CORS_ORIGINS
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: R2_ENDPOINT
+        sync: false
+      - key: TMDB_READ_ACCESS_TOKEN
+        sync: false

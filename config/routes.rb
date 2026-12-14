@@ -25,6 +25,7 @@ Rails.application.routes.draw do
 
     get "episodes/:id/hls/master.m3u8", to: "hls#master"
     get "episodes/:id/hls/:quality/index.m3u8", to: "hls#variant"
+    get "episodes/:id/hls/:quality/segments/:segment", to: "hls#segment", constraints: { segment: /[^\/]+/ }, as: :episode_hls_segment
 
     post "wallet/deposit", to: "wallets#deposit"
 
@@ -35,6 +36,9 @@ Rails.application.routes.draw do
           post :import, on: :collection
         end
         resources :episodes, only: [:show]
+        resources :users, only: [:index, :show, :create, :update, :destroy] do
+          patch :toggle_ban, on: :member
+        end
 
         post   "episodes/:episode_id/upload",          to: "uploads#create"
         put    "episodes/:episode_id/upload/part",     to: "uploads#part"

@@ -4,7 +4,7 @@ class Api::V1::PurchasesController < Api::V1::BaseController
     movie = Movie.find_by(id: params[:movie_id], is_published: true)
     return render json: { error: "Movie not found" }, status: :not_found unless movie 
 
-    already_bought = current_user.movie_purchases.where(movie_id: movie.id).where("expires_at > ?", Time.current).exists?
+    already_bought = current_user.vip_for?(movie)
 
     if already_bought
       return render json: { error: "Phim này đã kích hoạt VIP Mode rồi" }, status: :unprocessable_entity

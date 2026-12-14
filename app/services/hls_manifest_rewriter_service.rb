@@ -19,7 +19,7 @@ class HlsManifestRewriterService
     result.join("\n") + "\n"
   end
 
-  def rewrite_variant(quality)
+  def rewrite_variant(quality, is_vip: true, segment_url_builder: nil)
     variant_dir = "episodes/#{@episode.id}/hls/#{quality}"
     raw_text = @storage.get_object_body("#{variant_dir}/index.m3u8")
     result = []
@@ -27,6 +27,8 @@ class HlsManifestRewriterService
       text = line.strip
       if text.empty? || text.start_with?("#")
         result << text
+      elsif !is_vip && segment_url_builder
+        result << segment_url_builder.call(text)
       else
         # text là "segment_0000.ts" -> ký Presigned URL cho đúng file trên R2
         segment_key = "#{variant_dir}/#{text}"

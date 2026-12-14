@@ -60,6 +60,14 @@ class R2StorageService
     # .body.read trả về ASCOO-8BIT (Binary), tránh CompatibilityError khi xử lý chuỗi, chuẩn file .m3u8 sử dụng bảng mã UTF-8
   end
 
+  def stream_object(key, &block)
+    @client.get_object(bucket: @bucket_name, key: key) do |chunk|
+      block.call(chunk)
+    end
+  rescue Aws::S3::Errors::NoSuchKey
+    nil
+  end
+
   # ---- Multipart upload (dùng cho trang admin upload .mp4 lớn) ----
   # R2 yêu cầu mọi part (trừ part cuối) có cùng kích thước và >= 5 MiB.
 
