@@ -15,6 +15,13 @@ services:
         generateValue: true
       - key: HTTP_PORT
         value: "10000"
+      # Thruster mặc định cắt kết nối sau 30 s. Segment của user Free bị giới hạn ~25 KB/s
+      # nên một segment ~1 MB cần hơn 30 s; upload mảnh 16 MiB cũng có thể vượt 30 s.
+      # Giá trị là số giây nguyên (Thruster đọc bằng strconv.Atoi, không nhận "600s").
+      - key: HTTP_WRITE_TIMEOUT
+        value: "600"
+      - key: HTTP_READ_TIMEOUT
+        value: "300"
       - key: RAILS_MAX_THREADS
         value: "3"
       - key: RAILS_LOG_LEVEL
